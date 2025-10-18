@@ -3,6 +3,8 @@ package kp.etasc.guessnumber.fragments;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,7 +19,6 @@ import androidx.navigation.Navigation;
 
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.Objects;
 import java.util.Random;
 
 import kp.etasc.guessnumber.R;
@@ -61,6 +62,30 @@ public class GameFragment extends Fragment {
         });
 
         binding.btnBack.setOnClickListener(v -> navController.navigateUp());
+
+        binding.etNumber.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (!s.toString().isEmpty()) {
+                    try {
+                        int num = Integer.parseInt(s.toString());
+                        if (num < 0 || num > bound) {
+                            Toast.makeText(binding.etNumber.getContext(), "Введите число от 0 до " + bound, Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(binding.etNumber.getContext(), "Введите только число", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
     }
 
     private void check() {
@@ -84,9 +109,9 @@ public class GameFragment extends Fragment {
             } else {
                 setGameData();
             }
-            if (Integer.parseInt(binding.etNumber.getText().toString()) > numToGuess){
+            if (Integer.parseInt(binding.etNumber.getText().toString()) > numToGuess) {
                 showError(binding.tilNumber, "Ваше число больше загадонного числа");
-            } else if(Integer.parseInt(binding.etNumber.getText().toString()) < numToGuess) {
+            } else if (Integer.parseInt(binding.etNumber.getText().toString()) < numToGuess) {
                 showError(binding.tilNumber, "Ваше число меньше загадонного числа");
             }
         }
@@ -96,34 +121,37 @@ public class GameFragment extends Fragment {
     private void setGameData() {
         switch (level) {
             case 0:
+                if (numToGuess == -1) {
+                    numToGuess = random.nextInt(11);
+                    Log.d("NUM", "setGameData: NUM:" + numToGuess);
+                    tries = 4;
+                }
                 binding.tvTitle.setText("Уровень\n'Легкий'");
                 binding.tvDescription.setText("Вы должны отгадать число который я загадал,\nв диапазоне от 0 по 10");
                 binding.tvTries.setText("У вас " + tries + " попыток");
                 bound = 10;
-                if (numToGuess == -1) {
-                    numToGuess = random.nextInt(11);
-                    Log.d("NUM", "setGameData: NUM:" + numToGuess);
-                }
                 break;
             case 1:
+                if (numToGuess == -1) {
+                    numToGuess = random.nextInt(101);
+                    Log.d("NUM", "setGameData: NUM:" + numToGuess);
+                    tries = 7;
+                }
                 binding.tvTitle.setText("Уровень\n'Средний'");
                 binding.tvDescription.setText("Вы должны отгадать число который я загадал,\nв диапазоне от 0 по 100");
                 binding.tvTries.setText("У вас " + tries + " попыток");
                 bound = 100;
-                if (numToGuess == -1) {
-                    numToGuess = random.nextInt(101);
-                    Log.d("NUM", "setGameData: NUM:" + numToGuess);
-                }
                 break;
             case 2:
+                if (numToGuess == -1) {
+                    numToGuess = random.nextInt(1001);
+                    Log.d("NUM", "setGameData: NUM:" + numToGuess);
+                    tries = 10;
+                }
                 binding.tvTitle.setText("Уровень\n'Сложный'");
                 binding.tvDescription.setText("Вы должны отгадать число который я загадал,\nв диапазоне от 0 по 1000");
                 binding.tvTries.setText("У вас " + tries + " попыток");
                 bound = 1000;
-                if (numToGuess == -1) {
-                    numToGuess = random.nextInt(1001);
-                    Log.d("NUM", "setGameData: NUM:" + numToGuess);
-                }
                 break;
         }
     }
